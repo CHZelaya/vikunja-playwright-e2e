@@ -1,6 +1,6 @@
 # Vikunja/Playwright End to End Tests
 
-End-to-End Playwright suite for Vikunja, running in a disposable Docker Compose environment.
+End-to-end tests for Vikunja, an open-source task manager, using Playwright + TypeScript against the official Docker image, in a disposable Compose environment.
 
 ***This is an unofficial test suite independent of the official Vikunja Project***
 
@@ -22,14 +22,24 @@ Run the following command to start Vikunja, it will run a health check, run the 
 
 ``` bash
 docker compose up --build --exit-code-from tests
-
-# Runs the report in your browser 
-# Uncomment the following line if you have Node.js + pnpm installed on your machine
-
-# pnpm playwright show-report
 ```
+ 
+Shows the report in your browser
+
+``` bash
+ pnpm install
+ pnpm playwright show-report
+```
+
 If you would still like to view the report after the tests have completed, without installing Node.js + pnpm, you can open the report in your browser by opening the `playwright-report/index.html` file.
 
+## How it works
+
+- The `docker-compose.yml` file defines two services: `vikunja` and `tests`. The `vikunja` service runs the official Vikunja Docker image, while the `tests` service runs the Playwright tests against the running Vikunja instance.
+- The `tests` service waits for the `vikunja` service to be healthy before running the tests. Once the tests have completed, the `tests` service exits with a pass/fail code, and the `vikunja` service is stopped.
+- `tmpfs` is used for the `vikunja` service for a clean slate on every run. 
+- `BASE_URL` is set so that the tests run locally and in CI/CD pipelines without needing to change the code.
+- Upon successful completion of the tests, a report is generated in the `playwright-report` directory on the host machine.
 
 ## Optional
 
@@ -45,8 +55,3 @@ The tests will run once Vikunja is ready, and the container will remain running 
 ## Status
 - Actively being developed.
 
-## Goal
-
-The goal of this project was to challenge myself to better learn Playwright, and to create an environment that allows me (or anyone) to easily run end-to-end tests against a running instance of Vikunja.
-
-In achieving this goal, it proves that this testing environment can be used to test any web application that can be run in a Docker container, and is not limited to Vikunja.
