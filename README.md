@@ -27,19 +27,19 @@ docker compose up --build --exit-code-from tests
 Shows the report in your browser
 
 ``` bash
- pnpm install
- pnpm playwright show-report
+pnpm install
+pnpm playwright show-report
 ```
 
 If you would still like to view the report after the tests have completed, without installing Node.js + pnpm, you can open the report in your browser by opening the `playwright-report/index.html` file.
 
 ## How it works
 
-- The `docker-compose.yml` file defines two services: `vikunja` and `tests`. The `vikunja` service runs the official Vikunja Docker image, while the `tests` service runs the Playwright tests against the running Vikunja instance.
+- The `compose.yml` file defines two services: `vikunja` and `tests`. The `vikunja` service runs the official Vikunja Docker image, while the `tests` service runs the Playwright tests against the running Vikunja instance.
 - The `tests` service waits for the `vikunja` service to be healthy before running the tests. Once the tests have completed, the `tests` service exits with a pass/fail code, and the `vikunja` service is stopped.
 - `tmpfs` is used for the `vikunja` service for a clean slate on every run. 
 - `BASE_URL` is set so that the tests run locally and in CI/CD pipelines without needing to change the code.
-- Upon successful completion of the tests, a report is generated in the `playwright-report` directory on the host machine.
+- Upon completion of the tests, a report is generated in the `playwright-report` directory on the host machine.
 
 ## Optional
 
