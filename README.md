@@ -1,6 +1,7 @@
 # Vikunja/Playwright End to End Tests
+[![Playwright Tests](https://github.com/CHZelaya/vikunja-playwright-e2e/actions/workflows/playwright.yaml/badge.svg)](https://github.com/CHZelaya/vikunja-playwright-e2e/actions/workflows/playwright.yaml)
 
-End-to-end tests for Vikunja, an open-source task manager, using Playwright + TypeScript against the official Docker image, in a disposable Compose environment.
+End-to-end tests for Vikunja, an open-source task manager, using Playwright + TypeScript against the official Docker image, in a disposable Compose environment and on every push via GitHub Actions.
 
 ***This is an unofficial test suite independent of the official Vikunja Project***
 
