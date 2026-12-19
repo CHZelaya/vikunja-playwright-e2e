@@ -10,8 +10,8 @@ services:
     ports:
       - "3456:3456"
     tmpfs:
-      - /db
-      - /app/vikunja/files
+      - /db:uid=1000,gid=0
+      - /app/vikunja/files:uid=1000,gid=0
     healthcheck:
       test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
       interval: 5s
