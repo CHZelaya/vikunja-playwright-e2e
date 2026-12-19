@@ -35,7 +35,7 @@ If you would still like to view the report after the tests have completed, witho
 
 ## How it works
 
-- The `compose.yml` file defines two services: `vikunja` and `tests`. The `vikunja` service runs the official Vikunja Docker image, while the `tests` service runs the Playwright tests against the running Vikunja instance.
+- The `compose.yaml` file defines two services: `vikunja` and `tests`. The `vikunja` service runs the official Vikunja Docker image, while the `tests` service runs the Playwright tests against the running Vikunja instance.
 - The `tests` service waits for the `vikunja` service to be healthy before running the tests. Once the tests have completed, the `tests` service exits with a pass/fail code, and the `vikunja` service is stopped.
 - `tmpfs` is used for the `vikunja` service for a clean slate on every run. 
 - `BASE_URL` is set so that the tests run locally and in CI/CD pipelines without needing to change the code.
