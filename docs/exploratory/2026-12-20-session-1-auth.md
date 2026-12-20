@@ -146,8 +146,7 @@ Explore `Login & Registration Page` with `odd inputs, empty fields, wrong passwo
   - OBSERVED: Error message displayed: "Wrong username or password." followed by "Too Many Requests". Console codes are 403 and 429.
 
 ## Environment Bug
-[Jira Ticket VPEDTS-13](https://chzelaya1201.atlassian.net/browse/VPEDTS-13?atlOrigin=eyJpIjoiNmZiMzhiZWRmNzY2NGJjZWI1ZTIyZDAxZmQ2MmQxMzMiLCJwIjoiaiJ9)
-
+**Jira Ticket VPEDTS-13**
 
 Refreshing the page results in the browser displaying a "FAILED TO FETCH" error message for everything, including the login and registration pages. The issue persists in an incognito window and after clearing the cache. The issue persists even after restarting the docker container.
 
@@ -158,4 +157,4 @@ My guess is a cached hostname (`localhost:3456`) on the browser was in play and 
 ## The Fix
 Console logs indicate that the issue is the address `vikunja:3456` is not resolving in the browser as it's the address for the test suite to run correctly in the docker container. The fix is to use `localhost:3456` in the browser. 
 
-Running the command `VIKUNJA_PUBLICURL=http://localhost:3456 docker-compose up -d vikunja` will fix the issue and allow the browser to resolve the hostname correctly.
+Running the command `VIKUNJA_PUBLICURL=http://localhost:3456 docker compose up -d vikunja` will fix the issue and allow the browser to resolve the hostname correctly.
