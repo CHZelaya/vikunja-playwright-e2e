@@ -1,5 +1,5 @@
 # Exploratory Session 1 - Vikunja Auth
-Date: December 20, 2026 | 90-minute + 15 minute environment fix | Vikunja 2.7.1 (Docker) | Chrome | Windows 11/WSL
+Date: December 20, 2026 | 75-minute + 15 minute environment fix | Vikunja 2.7.1 (Docker) | Chrome | Windows 11/WSL
 
 ## Findings
 | # | Type | Finding | Status |
@@ -12,12 +12,13 @@ Date: December 20, 2026 | 90-minute + 15 minute environment fix | Vikunja 2.7.1 
 | 6 | Positive | Login rate-limited after repeated failures (429 Too Many Requests) | Covered |
 | 7 | Positive | After logout, back button and pasted URLs redirect to /login | Covered |
 | 8 | Insight | Login accepts username or email (two partitions) | Test plan |
+| 9 | Needs retest | Duplicate email accepted at 2:25 but rejected at 2:35; likely data wiped by container restart | Retest from clean state |
 
 
 
 ## Summary 
 
-~ 90 Minutes on Auth (Login and Registration) with Vikunja 2.7.1 (Docker) on Chrome/Windows 11/WSL. (15 minutes spent fixing environment issues with Docker Compose networking).
+~ 75 Minutes on Auth (Login and Registration) with Vikunja 2.7.1 (Docker) on Chrome/Windows 11/WSL. (15 minutes spent fixing environment issues with Docker Compose networking).
 
 Happy Paths and basic validation working as expected. 1 product bug found (whitespace-only password accepted).
 
@@ -81,14 +82,20 @@ Explore `Login & Registration Page` with `odd inputs, empty fields, wrong passwo
   - EXPECTED: Successful login and redirect to user dashboard.
   - OBSERVED: "FAILED TO FETCH" error message displayed.
   - QUESTION: Is this a browser issue or a server issue?
-  - BUG: No further information provided. No "Can't contact server" message or anything further.
+  - BUG: Environment Issue, see VPEDTS-13 Below.
 
 *2:25*
+
+- TESTED: Registered "`VikunjaUser2`" with existing email "`vikunjauser@example.com`"
+  - EXPECTED: "email already exists" error
+  - OBSERVED: Registration succeeded
+  - NOTE: Likely invalid. The container was restarted for VPEDTS-13 before this,
+    and tmpfs wiped the original user. Retest from a clean state.
 
 - TESTED: Logged in with correct credentials, and then logged out. Attempted to copy paste the URL from the dashboard and hit enter (http://localhost:3456/tasks/by/upcoming).
   - EXPECTED: Redirect to login page or session expired message.
   - OBSERVED: Redirected to login page (`localhost:3456/login`).
-- TESTED: Registering with an existing username "`VikunjaUser`" and email "vikunjauser@example.com".
+- TESTED: Registering with an existing username "`VikunjaUser`" and email "`vikunjauser@example.com`".
   - EXPECTED: Error message about existing username and email.
   - OBSERVED: Error message displayed: "A user with this username already exists."
   - QUESTION: Is there a separate error message for existing email? Is it intended behaviour to confirm a user exists with that username?
@@ -139,11 +146,16 @@ Explore `Login & Registration Page` with `odd inputs, empty fields, wrong passwo
   - OBSERVED: Error message displayed: "Wrong username or password." followed by "Too Many Requests". Console codes are 403 and 429.
 
 ## Environment Bug
+[Jira Ticket VPEDTS-13](https://chzelaya1201.atlassian.net/browse/VPEDTS-13?atlOrigin=eyJpIjoiNmZiMzhiZWRmNzY2NGJjZWI1ZTIyZDAxZmQ2MmQxMzMiLCJwIjoiaiJ9)
 
-After a refresh, every page (including login and registration) showed "FAILED TO FETCH", even in incognito, after clearing cache, and after restarting the container. The console showed `net::ERR_NAME_NOT_RESOLVED`: the frontend was calling the API at `vikunja:3456`, a Docker-internal hostname the host browser can't resolve. It likely only worked earlier because the browser had `localhost:3456` cached.
+
+Refreshing the page results in the browser displaying a "FAILED TO FETCH" error message for everything, including the login and registration pages. The issue persists in an incognito window and after clearing the cache. The issue persists even after restarting the docker container.
+
+The console is displaying a `net::ERR_NAME_NOT_RESOLVED` error message, indicating that the browser is unable to resolve the hostname for the Vikunja server. This suggests a potential DNS resolution issue or misconfiguration in the Docker network settings.
+
+My guess is a cached hostname (`localhost:3456`) on the browser was in play and being used to run Vikunja correctly; upon refresh the browser was using the `vikunja:3456` hostname which is not resolvable in the browser.
 
 ## The Fix
+Console logs indicate that the issue is the address `vikunja:3456` is not resolving in the browser as it's the address for the test suite to run correctly in the docker container. The fix is to use `localhost:3456` in the browser. 
 
-Set the public URL to `localhost` so the browser can reach the API:
-
-`VIKUNJA_PUBLICURL=http://localhost:3456 docker-compose up -d vikunja`
+Running the command `VIKUNJA_PUBLICURL=http://localhost:3456 docker-compose up -d vikunja` will fix the issue and allow the browser to resolve the hostname correctly.
