@@ -7,10 +7,11 @@ test.describe('Registration', () => {
     test('REG-01: Enter valid credentials and land on home page', async ({ page }) => {
 
         const username = `user-${crypto.randomUUID().slice(0, 8)}`;
+        const email = page.getByRole('textbox', { name: 'Email address' });
 
         await page.goto('/register');
         await page.getByRole('textbox', { name: 'Username' }).fill(username);
-        await page.getByRole('textbox', { name: 'Email address' }).fill(`${username}@example.com`);
+        await email.fill(`${username}@example.com`);
         await page.getByRole('textbox', { name: 'Password' }).fill('password');
         await page.getByRole('button', { name: 'Create account' }).click();
         await expect(page).toHaveURL('/');
@@ -22,5 +23,27 @@ test.describe('Registration', () => {
         await expect(page.getByRole('button', { name: username })).toBeVisible();
 
     });
+
+    test('REG-02: Register, invalid email format -> email error message', async ({ page }) => {
+
+        const username = `user-${crypto.randomUUID().slice(0, 8)}`;
+        const email = page.getByRole('textbox', { name: 'Email address' });
+
+        await page.goto('/register');
+        await page.getByRole('textbox', { name: 'Username' }).fill(username);
+        await email.fill(`${username}example.com`);
+        await email.blur();
+
+        // Error message appears when moving away from the targeted input field.
+        await expect(page.locator('#email-error')).toContainText('Please enter a valid email address.');
+
+        await page.getByRole('textbox', { name: 'Password' }).fill('password');
+
+        // The "Create Account" button is disabled unless field validation passes.
+        await expect(page.getByRole('button', { name: 'Create account' })).toBeDisabled();
+
+    });
+
+
 });
 
