@@ -47,7 +47,7 @@ If you would still like to view the report after the tests have completed, witho
 If you would like to keep the Vikunja container running after the tests have completed, you can run the following command:
 
 ``` bash
-docker compose up --build
+VIKUNJA_PUBLICURL=http://localhost:3456 docker compose up -d vikunja
 ```
 
 The tests will run once Vikunja is ready, and the container will remain running after the tests have completed. You can then access Vikunja at http://localhost:3456.
