@@ -11,15 +11,14 @@ In this test plan we are focusing on the login and functionality of Vikunja. Usi
 - All Login Error cases
 
 ## Out of Scope
-- Any actions passed registration and login (creating Vikunja tasks, updating profile)
+- Rate limiting, duplicate email.
 
 ## Environment + Tools
-- Pinned image (vikunja/vikunjua:2.7.1) in Docker Compose locally
+- Pinned image (vikunja/vikunja:2.7.1) in Docker Compose locally
 - Github Actions CI in source control
 
 ## Assumptions 
 - System under test is ready to be used. 
-- Code changes are on the dev systems.
 
 ## Risks
 - Assumes Vikunja passes its healthcheck before tests start.
@@ -28,12 +27,14 @@ In this test plan we are focusing on the login and functionality of Vikunja. Usi
 - Upgrading image version can change UI and break locators.
 
 
-## Tests
+## Test Cases
+
+Setup: - REG-01 Register with valid username/email/password -> register and land on home page (handled by auth.setup.ts)
 
 - AUTH-01 Login with valid username -> land on home page
 - AUTH-02 Login with valid email -> land on home page
 - AUTH-03 Login, wrong password -> generic error, no specific field hint.
-- REG-01 Register with valid username/email/password -> register and land on home page
+
 - REG-02 Register, invalid email format -> email error
 - REG-03 Register, password 7 chars -> "at least 8 characters"
 - REG-04 Register, 8 chars -> accepted, redirect to home page. 
